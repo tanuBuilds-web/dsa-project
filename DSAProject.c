@@ -1,216 +1,153 @@
 
 #include <stdio.h>
 
-#define MAX 20
+#define MAX 10
 
-int adj[MAX][MAX];
+int graph[MAX][MAX];
 int visited[MAX];
 int n;
 
-// Create graph
-void createGraph() {
-    int edges, u, v;
+// Create the network
+void createGraph()
+{
+    int i, j;
 
-    printf("Enter number of devices: ");
+    printf("Enter number of computers: ");
     scanf("%d", &n);
 
-    if (n < 1 || n > MAX) {
-        printf("Invalid number of devices!\n");
-        n = 0;
-        return;
-    }
+    printf("\nEnter network connections (0 or 1):\n");
 
-    // Initialize matrix
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
-            adj[i][j] = 0;
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < n; j++)
+        {
+            scanf("%d", &graph[i][j]);
         }
     }
-
-    printf("Enter number of connections: ");
-    scanf("%d", &edges);
-
-    printf("Enter connections (device numbers 0 to %d):\n", n - 1);
-
-    for (int i = 0; i < edges; i++) {
-        scanf("%d %d", &u, &v);
-
-        if (u >= 0 && u < n && v >= 0 && v < n && u != v) {
-            adj[u][v] = 1;
-            adj[v][u] = 1;
-        } else {
-            printf("Invalid connection. Try again.\n");
-            i--;
-        }
-    }
-
-    printf("\nNetwork graph created successfully!\n");
 }
 
 // Display adjacency matrix
-void displayMatrix() {
-    if (n == 0) {
-        printf("Create graph first!\n");
-        return;
-    }
+void displayGraph()
+{
+    int i, j;
 
     printf("\nAdjacency Matrix:\n");
 
-    for (int i = 0; i < n; i++) {
-        for (int j = 0; j < n; j++) {
-            printf("%d ", adj[i][j]);
+    for(i = 0; i < n; i++)
+    {
+        for(j = 0; j < n; j++)
+        {
+            printf("%d ", graph[i][j]);
         }
         printf("\n");
     }
 }
 
-// BFS traversal
-void BFS(int start) {
+// Breadth First Search
+void BFS(int start)
+{
     int queue[MAX];
     int front = 0, rear = 0;
+    int i;
 
-    for (int i = 0; i < n; i++)
+    for(i = 0; i < n; i++)
         visited[i] = 0;
 
     queue[rear++] = start;
     visited[start] = 1;
 
-    printf("BFS Traversal: ");
+    printf("\nBFS Traversal: ");
 
-    while (front < rear) {
+    while(front < rear)
+    {
         int current = queue[front++];
 
-        printf("%c ", 'A' + current);
+        printf("%d ", current);
 
-        for (int i = 0; i < n; i++) {
-            if (adj[current][i] == 1 && !visited[i]) {
+        for(i = 0; i < n; i++)
+        {
+            if(graph[current][i] == 1 && visited[i] == 0)
+            {
                 queue[rear++] = i;
                 visited[i] = 1;
             }
         }
     }
-
-    printf("\n");
 }
 
-// DFS traversal
-void DFS(int vertex) {
-    visited[vertex] = 1;
+// Depth First Search
+void DFS(int current)
+{
+    int i;
 
-    printf("%c ", 'A' + vertex);
+    visited[current] = 1;
+    printf("%d ", current);
 
-    for (int i = 0; i < n; i++) {
-        if (adj[vertex][i] == 1 && !visited[i]) {
+    for(i = 0; i < n; i++)
+    {
+        if(graph[current][i] == 1 && visited[i] == 0)
+        {
             DFS(i);
         }
     }
 }
 
-// Check network connectivity
-void checkConnectivity() {
-    for (int i = 0; i < n; i++)
-        visited[i] = 0;
-
-    int queue[MAX];
-    int front = 0, rear = 0;
-    int count = 0;
-
-    queue[rear++] = 0;
-    visited[0] = 1;
-
-    while (front < rear) {
-        int current = queue[front++];
-        count++;
-
-        for (int i = 0; i < n; i++) {
-            if (adj[current][i] == 1 && !visited[i]) {
-                visited[i] = 1;
-                queue[rear++] = i;
-            }
-        }
-    }
-
-    if (count == n)
-        printf("Network is FULLY CONNECTED.\n");
-    else
-        printf("Network is NOT FULLY CONNECTED.\n");
-}
-
 // Main function
-int main() {
-    int choice, start;
+int main()
+{
+    int start, i, choice;
 
-    while (1) {
-        printf("\n===== NETWORK CONNECTIVITY ANALYZER =====\n");
-        printf("1. Create Network Graph\n");
-        printf("2. Display Adjacency Matrix\n");
-        printf("3. BFS Traversal\n");
-        printf("4. DFS Traversal\n");
-        printf("5. Check Network Connectivity\n");
-        printf("6. Exit\n");
+    createGraph();
+
+    while(1)
+    {
+        printf("\n\n--- Network Connectivity Analyzer ---\n");
+        printf("1. Display Network\n");
+        printf("2. BFS Traversal\n");
+        printf("3. DFS Traversal\n");
+        printf("4. Exit\n");
 
         printf("Enter your choice: ");
         scanf("%d", &choice);
 
-        switch (choice) {
-
+        switch(choice)
+        {
             case 1:
-                createGraph();
+                displayGraph();
                 break;
 
             case 2:
-                displayMatrix();
+                printf("Enter starting computer (0 to %d): ", n-1);
+                scanf("%d", &start);
+
+                if(start >= 0 && start < n)
+                    BFS(start);
+                else
+                    printf("Invalid computer number!");
                 break;
 
             case 3:
-                if (n == 0) {
-                    printf("Create graph first!\n");
-                    break;
-                }
-
-                printf("Enter starting device (0 to %d): ", n - 1);
+                printf("Enter starting computer (0 to %d): ", n-1);
                 scanf("%d", &start);
 
-                if (start >= 0 && start < n)
-                    BFS(start);
+                if(start >= 0 && start < n)
+                {
+                    for(i = 0; i < n; i++)
+                        visited[i] = 0;
+
+                    printf("\nDFS Traversal: ");
+                    DFS(start);
+                }
                 else
-                    printf("Invalid device!\n");
+                    printf("Invalid computer number!");
                 break;
 
             case 4:
-                if (n == 0) {
-                    printf("Create graph first!\n");
-                    break;
-                }
-
-                printf("Enter starting device (0 to %d): ", n - 1);
-                scanf("%d", &start);
-
-                if (start >= 0 && start < n) {
-                    for (int i = 0; i < n; i++)
-                        visited[i] = 0;
-
-                    printf("DFS Traversal: ");
-                    DFS(start);
-                    printf("\n");
-                } else {
-                    printf("Invalid device!\n");
-                }
-                break;
-
-            case 5:
-                if (n > 0)
-                    checkConnectivity();
-                else
-                    printf("Create graph first!\n");
-                break;
-
-            case 6:
-                printf("Thank you for using Network Analyzer!\n");
+                printf("Program Closed.");
                 return 0;
 
             default:
-                printf("Invalid choice!\n");
+                printf("Invalid choice!");
         }
     }
 
